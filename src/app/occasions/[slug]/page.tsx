@@ -7,7 +7,11 @@ import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/ui/ProductCard";
 import type { OccasionSlug } from "@/types";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return SEED_OCCASIONS.map((o) => ({ slug: o.slug }));
+}
 
 export async function generateMetadata(context: {
   params: Promise<{ slug: string }>;

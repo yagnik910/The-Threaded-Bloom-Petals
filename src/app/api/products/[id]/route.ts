@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { deleteProduct } from "@/lib/store";
@@ -11,5 +12,6 @@ export async function DELETE(
   }
   const { id } = await context.params;
   await deleteProduct(id);
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -4,7 +4,12 @@ import { BRAND } from "@/config/brand";
 import { getProductBySlug, listProducts, listReviews } from "@/lib/store";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const candles = await listProducts("candle");
+  return candles.map((c) => ({ slug: c.slug }));
+}
 
 export async function generateMetadata(context: {
   params: Promise<{ slug: string }>;

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { createReview, listReviews } from "@/lib/store";
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest) {
     };
 
     const saved = await createReview(review);
+    revalidatePath("/", "layout");
     return NextResponse.json({ review: saved }, { status: 201 });
   } catch (err) {
     return NextResponse.json(

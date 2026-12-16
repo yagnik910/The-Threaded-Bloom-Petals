@@ -3,7 +3,7 @@ import { BRAND } from "@/config/brand";
 import { listProducts } from "@/lib/store";
 import { CatalogListingClient } from "@/components/shop/CatalogListingClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Fresh Flower Bouquets",

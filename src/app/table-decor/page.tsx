@@ -3,7 +3,7 @@ import { BRAND } from "@/config/brand";
 import { listProducts } from "@/lib/store";
 import { TableDecorClient } from "@/components/shop/TableDecorClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Table Decor & Candlelit Styling",

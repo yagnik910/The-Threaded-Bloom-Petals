@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { deleteReview, moderateReview } from "@/lib/store";
@@ -12,6 +13,7 @@ export async function PATCH(
   const { id } = await context.params;
   const { approved } = await req.json();
   await moderateReview(id, Boolean(approved));
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }
 
@@ -24,5 +26,6 @@ export async function DELETE(
   }
   const { id } = await context.params;
   await deleteReview(id);
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

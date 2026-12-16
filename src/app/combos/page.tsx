@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/ui/ProductCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Gift Combos & Curated Hampers",
