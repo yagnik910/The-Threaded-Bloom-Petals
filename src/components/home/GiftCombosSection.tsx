@@ -44,7 +44,6 @@ export function GiftCombosSection({ combos }: { combos: Product[] }) {
               key={combo.id}
               product={combo}
               index={idx}
-              showRibbon={true}
             />
           ))}
         </div>

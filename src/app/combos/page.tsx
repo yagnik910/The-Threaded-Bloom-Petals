@@ -42,7 +42,7 @@ export default async function CombosPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {combos.map((combo, idx) => (
-            <ProductCard key={combo.id} product={combo} index={idx} showRibbon />
+            <ProductCard key={combo.id} product={combo} index={idx} />
           ))}
         </div>
       </div>

@@ -14,14 +14,12 @@ interface ProductCardProps {
   product: Product;
   index?: number;
   darkGlowMode?: boolean;
-  showRibbon?: boolean;
 }
 
 export function ProductCard({
   product,
   index = 0,
   darkGlowMode = false,
-  showRibbon = false,
 }: ProductCardProps) {
   const { openQuickView, addToCart, toggleWishlist, isWishlisted } = useStore();
   const [heartPop, setHeartPop] = useState(false);
@@ -96,28 +94,6 @@ export function ProductCard({
           : "border-charcoal-900/10 bg-cream-50/90 text-charcoal-900 shadow-soft hover:shadow-card"
       )}
     >
-      {/* Combo draw-on SVG ribbon */}
-      {showRibbon && (
-        <svg
-          viewBox="0 0 320 400"
-          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-          aria-hidden="true"
-        >
-          <motion.path
-            d="M 16 40 C 120 12, 200 12, 304 40 M 265 10 L 265 390"
-            fill="none"
-            stroke="#C97A7E"
-            strokeOpacity="0.4"
-            strokeWidth="2.2"
-            strokeDasharray="6 4"
-            initial={{ pathLength: 0 }}
-            whileInView={{ pathLength: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </svg>
-      )}
-
       {/* Image Container */}
       <div
         ref={imgBoxRef}
