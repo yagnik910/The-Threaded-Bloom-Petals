@@ -181,6 +181,7 @@ export interface OrderRecord {
 
 export interface CustomOrderRequest {
   id: string;
+  visitorId?: string;
   name: string;
   phone: string;
   occasion: string;
@@ -232,4 +233,12 @@ export interface CartItem {
   messageCard?: string;
   deliveryDate?: string;
   deliverySlot?: string;
+}
+
+export interface VisitorPrivateState {
+  cart: CartItem[];
+  wishlist: string[];
+  appliedCoupon: Coupon | null;
+  welcomeSeen: boolean;
+  updatedAt: string;
 }

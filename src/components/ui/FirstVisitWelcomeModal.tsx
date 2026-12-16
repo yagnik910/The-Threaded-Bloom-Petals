@@ -22,38 +22,54 @@ export function FirstVisitWelcomeModal() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [scopeKey, setScopeKey] = useState<string>(WELCOME_SEEN_KEY);
 
   useEffect(() => {
-    // Only show for brand-new users (persistent across sessions via localStorage + HttpOnly visitor cookie)
-    try {
-      if (localStorage.getItem(WELCOME_SEEN_KEY) === "1") {
-        // Still sync visitor cookie quietly for returning visitors
-        fetch("/api/visitor").catch(() => {});
-        return;
-      }
-    } catch {
-      return;
-    }
-
+    // Only show for brand-new users (persistent across sessions via HttpOnly visitor cookie + scoped localStorage)
     let timer: ReturnType<typeof setTimeout>;
-    fetch("/api/visitor")
+    fetch("/api/visitor/state", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (data.isNewVisitor) {
+        const scopedSeenKey = data.clientScope
+          ? `vp_welcome_seen_${data.clientScope}`
+          : WELCOME_SEEN_KEY;
+        setScopeKey(scopedSeenKey);
+
+        try {
+          localStorage.removeItem(WELCOME_SEEN_KEY);
+        } catch {
+          // ignore
+        }
+
+        let alreadySeen = false;
+        try {
+          alreadySeen =
+            localStorage.getItem(scopedSeenKey) === "1" ||
+            Boolean(data.state?.welcomeSeen);
+        } catch {
+          alreadySeen = Boolean(data.state?.welcomeSeen);
+        }
+
+        if (data.isNewVisitor && !alreadySeen) {
           // Wait until opening candle preloader finishes (~3.0s)
           const waitMs =
             sessionStorage.getItem("vp_intro_seen") === "1" ? 900 : 3100;
           timer = setTimeout(() => {
             setOpen(true);
             try {
-              localStorage.setItem(WELCOME_SEEN_KEY, "1");
+              localStorage.setItem(scopedSeenKey, "1");
             } catch {
               // ignore
             }
+            fetch("/api/visitor/state", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ welcomeSeen: true }),
+            }).catch(() => {});
           }, waitMs);
         } else {
           try {
-            localStorage.setItem(WELCOME_SEEN_KEY, "1");
+            localStorage.setItem(scopedSeenKey, "1");
           } catch {
             // ignore
           }
@@ -78,7 +94,7 @@ export function FirstVisitWelcomeModal() {
 
   const handleClose = () => {
     try {
-      localStorage.setItem(WELCOME_SEEN_KEY, "1");
+      localStorage.setItem(scopeKey, "1");
     } catch {
       // ignore
     }

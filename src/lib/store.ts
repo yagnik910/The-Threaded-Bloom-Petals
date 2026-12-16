@@ -17,6 +17,7 @@ import type {
   Product,
   ProductKind,
   Review,
+  VisitorPrivateState,
 } from "@/types";
 
 interface InMemoryStore {
@@ -27,6 +28,7 @@ interface InMemoryStore {
   coupons: Coupon[];
   pincodes: PincodeZone[];
   blockedDates: BlockedDate[];
+  visitorStates: Record<string, VisitorPrivateState>;
 }
 
 const globalForStore = globalThis as unknown as {
@@ -43,7 +45,11 @@ function getDemoStore(): InMemoryStore {
       coupons: structuredClone(SEED_COUPONS),
       pincodes: structuredClone(SEED_PINCODES),
       blockedDates: structuredClone(SEED_BLOCKED_DATES),
+      visitorStates: {},
     };
+  }
+  if (!globalForStore.__velaPetalStore.visitorStates) {
+    globalForStore.__velaPetalStore.visitorStates = {};
   }
   return globalForStore.__velaPetalStore;
 }
@@ -307,11 +313,33 @@ export async function findOrderSecure(
   return orders.filter((o) => {
     const orderMatch = o.orderNumber.toLowerCase() === normOrder;
     if (!orderMatch) return false;
-    // Allow owner session automatically; otherwise require matching 10-digit phone
+    // Allow owner session automatically; otherwise require exact 10-digit phone match
     if (visitorId && o.visitorId === visitorId) return true;
     const storedPhone = o.phone.replace(/\D/g, "").slice(-10);
-    return Boolean(normPhone && normPhone.length >= 6 && storedPhone === normPhone);
+    return Boolean(normPhone.length === 10 && storedPhone === normPhone);
   });
+}
+
+export function sanitizeOrderForViewer(
+  order: OrderRecord,
+  isFullOwnerOrAdmin: boolean
+): OrderRecord {
+  // Never leak internal visitor session ID to clients
+  const { visitorId: _omitted, ...publicOrder } = order;
+  void _omitted;
+  if (isFullOwnerOrAdmin) {
+    return publicOrder;
+  }
+  const last4 = publicOrder.phone.replace(/\D/g, "").slice(-4);
+  return {
+    ...publicOrder,
+    phone: last4 ? `••••••${last4}` : "Protected",
+    email: undefined,
+    address: publicOrder.area
+      ? `Protected · ${publicOrder.area}`
+      : `Protected · Pincode ${publicOrder.pincode}`,
+    giftMessage: undefined,
+  };
 }
 
 export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
@@ -563,6 +591,92 @@ export async function deleteCoupon(code: string): Promise<void> {
   }
   const store = getDemoStore();
   store.coupons = store.coupons.filter((c) => c.code !== code);
+}
+
+export async function findCustomRequestsByVisitorId(
+  visitorId: string
+): Promise<CustomOrderRequest[]> {
+  if (!visitorId) return [];
+  const all = await listCustomRequests();
+  return all
+    .filter((r) => r.visitorId === visitorId)
+    .map(({ visitorId: _v, ...rest }) => {
+      void _v;
+      return rest;
+    });
+}
+
+// --- PRIVATE PER-VISITOR BAG / WISHLIST / COUPON STATE ---
+
+export async function getVisitorPrivateState(
+  visitorId: string
+): Promise<VisitorPrivateState | null> {
+  if (!visitorId) return null;
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = getSupabaseAdmin();
+      if (sb) {
+        const { data, error } = await sb
+          .from("visitor_states")
+          .select("*")
+          .eq("visitor_id", visitorId)
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            cart: Array.isArray(data.cart) ? (data.cart as VisitorPrivateState["cart"]) : [],
+            wishlist: Array.isArray(data.wishlist) ? (data.wishlist as string[]) : [],
+            appliedCoupon: (data.applied_coupon as Coupon | null) ?? null,
+            welcomeSeen: Boolean(data.welcome_seen),
+            updatedAt: String(data.updated_at || new Date().toISOString()),
+          };
+        }
+      }
+    } catch {
+      // Optional table; fall back to memory store cleanly
+    }
+  }
+  return getDemoStore().visitorStates[visitorId] ?? null;
+}
+
+export async function saveVisitorPrivateState(
+  visitorId: string,
+  patch: Partial<Omit<VisitorPrivateState, "updatedAt">>
+): Promise<VisitorPrivateState> {
+  const existing = await getVisitorPrivateState(visitorId);
+  const next: VisitorPrivateState = {
+    cart: patch.cart ?? existing?.cart ?? [],
+    wishlist: patch.wishlist ?? existing?.wishlist ?? [],
+    appliedCoupon:
+      patch.appliedCoupon !== undefined
+        ? patch.appliedCoupon
+        : existing?.appliedCoupon ?? null,
+    welcomeSeen:
+      patch.welcomeSeen !== undefined
+        ? patch.welcomeSeen
+        : existing?.welcomeSeen ?? false,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = getSupabaseAdmin();
+      if (sb) {
+        await sb.from("visitor_states").upsert({
+          visitor_id: visitorId,
+          cart: next.cart,
+          wishlist: next.wishlist,
+          applied_coupon: next.appliedCoupon,
+          welcome_seen: next.welcomeSeen,
+          updated_at: next.updatedAt,
+        });
+      }
+    } catch {
+      // Graceful fallback
+    }
+  }
+
+  getDemoStore().visitorStates[visitorId] = next;
+  return next;
 }
 
 // --- BLOCKED DATES ---

@@ -159,7 +159,7 @@ export default function CheckoutPage() {
     if (!res.ok) throw new Error(data.error || "Order submission failed");
     const savedOrder = data.order as OrderRecord;
     try {
-      sessionStorage.setItem("vp_last_order", JSON.stringify(savedOrder));
+      sessionStorage.removeItem("vp_last_order");
     } catch {
       // ignore
     }

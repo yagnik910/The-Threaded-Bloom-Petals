@@ -40,7 +40,23 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     };
     rafId = requestAnimationFrame(raf);
 
+    const resetTop = () => {
+      if (!window.location.hash) {
+        lenis.scrollTo(0, { immediate: true });
+        window.scrollTo(0, 0);
+      }
+    };
+
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) resetTop();
+    };
+
+    window.addEventListener("load", resetTop, { once: true });
+    window.addEventListener("pageshow", onPageShow);
+
     return () => {
+      window.removeEventListener("load", resetTop);
+      window.removeEventListener("pageshow", onPageShow);
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;

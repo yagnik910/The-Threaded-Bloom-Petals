@@ -1,18 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
+  getOrCreateVisitorId,
+  getVisitorIdFromCookie,
+} from "@/lib/visitor-auth";
+import {
   createCustomRequest,
+  findCustomRequestsByVisitorId,
   listCustomRequests,
   updateCustomRequestStatus,
 } from "@/lib/store";
 import type { CustomOrderRequest } from "@/types";
 
-export async function GET() {
+const PRIVATE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, private",
+};
+
+export async function GET(req: NextRequest) {
+  const mine = req.nextUrl.searchParams.get("mine") === "true";
+  if (mine) {
+    const visitorId = await getVisitorIdFromCookie();
+    if (!visitorId) {
+      return NextResponse.json({ requests: [] }, { headers: PRIVATE_HEADERS });
+    }
+    const requests = await findCustomRequestsByVisitorId(visitorId);
+    return NextResponse.json({ requests }, { headers: PRIVATE_HEADERS });
+  }
+
   if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: PRIVATE_HEADERS }
+    );
   }
   const requests = await listCustomRequests();
-  return NextResponse.json({ requests });
+  return NextResponse.json({ requests }, { headers: PRIVATE_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
@@ -25,8 +47,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const { visitorId } = await getOrCreateVisitorId();
     const requestRecord: CustomOrderRequest = {
       id: `cust-${Date.now()}`,
+      visitorId,
       name: String(body.name).trim(),
       phone: String(body.phone).trim(),
       occasion: String(body.occasion),

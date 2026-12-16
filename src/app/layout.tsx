@@ -103,6 +103,13 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${playfair.variable} ${dmSans.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if("scrollRestoration"in window.history){window.history.scrollRestoration="manual";}window.scrollTo(0,0);var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="reload"){var p=window.location.pathname||"/";var keep=p.indexOf("/admin")===0||p.indexOf("/orders")===0||p.indexOf("/checkout")===0;if(!keep){sessionStorage.setItem("vp_force_intro_once","1");if(p!=="/"){window.location.replace("/");return;}}if(window.location.hash){window.history.replaceState(null,"",window.location.pathname+window.location.search);}window.scrollTo(0,0);}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-cream-100 text-charcoal-900 antialiased selection:bg-blush-200">
         <script
           type="application/ld+json"

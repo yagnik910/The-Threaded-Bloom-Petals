@@ -10,6 +10,7 @@ import {
   findOrderSecure,
   findOrdersByVisitorId,
   listOrders,
+  sanitizeOrderForViewer,
   updateOrderStatus,
 } from "@/lib/store";
 import type { OrderRecord, OrderStatus } from "@/types";
@@ -45,15 +46,22 @@ async function sendOrderConfirmationEmail(order: OrderRecord) {
   }
 }
 
+const PRIVATE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, private",
+};
+
 export async function GET(req: NextRequest) {
   const mine = req.nextUrl.searchParams.get("mine") === "true";
   if (mine) {
     const visitorId = await getVisitorIdFromCookie();
     if (!visitorId) {
-      return NextResponse.json({ orders: [] });
+      return NextResponse.json({ orders: [] }, { headers: PRIVATE_HEADERS });
     }
     const orders = await findOrdersByVisitorId(visitorId);
-    return NextResponse.json({ orders });
+    return NextResponse.json(
+      { orders: orders.map((o) => sanitizeOrderForViewer(o, true)) },
+      { headers: PRIVATE_HEADERS }
+    );
   }
 
   const orderNumber = req.nextUrl.searchParams.get("orderNumber");
@@ -63,21 +71,36 @@ export async function GET(req: NextRequest) {
     const isAdmin = await isAdminAuthenticated();
     if (isAdmin) {
       const all = await listOrders();
-      return NextResponse.json({
-        orders: all.filter(
-          (o) => o.orderNumber.toLowerCase() === orderNumber.trim().toLowerCase()
-        ),
-      });
+      return NextResponse.json(
+        {
+          orders: all
+            .filter(
+              (o) => o.orderNumber.toLowerCase() === orderNumber.trim().toLowerCase()
+            )
+            .map((o) => sanitizeOrderForViewer(o, true)),
+        },
+        { headers: PRIVATE_HEADERS }
+      );
     }
     const orders = await findOrderSecure(orderNumber, phone, visitorId);
-    return NextResponse.json({ orders });
+    return NextResponse.json(
+      {
+        orders: orders.map((o) =>
+          sanitizeOrderForViewer(o, Boolean(visitorId && o.visitorId === visitorId))
+        ),
+      },
+      { headers: PRIVATE_HEADERS }
+    );
   }
 
   if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: PRIVATE_HEADERS }
+    );
   }
   const orders = await listOrders();
-  return NextResponse.json({ orders });
+  return NextResponse.json({ orders }, { headers: PRIVATE_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
@@ -123,7 +146,10 @@ export async function POST(req: NextRequest) {
 
     const saved = await createOrder(order);
     await sendOrderConfirmationEmail(saved);
-    return NextResponse.json({ order: saved }, { status: 201 });
+    return NextResponse.json(
+      { order: sanitizeOrderForViewer(saved, true) },
+      { status: 201, headers: PRIVATE_HEADERS }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Could not place order" },

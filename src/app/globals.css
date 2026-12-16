@@ -17,6 +17,7 @@
     color: var(--text-charcoal);
     scroll-behavior: auto; /* Controlled by Lenis */
     overflow-x: clip;
+    overflow-anchor: none;
   }
 
   body {

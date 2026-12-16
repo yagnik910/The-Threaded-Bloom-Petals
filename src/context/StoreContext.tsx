@@ -60,9 +60,13 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const CART_STORAGE_KEY = "vp_cart_v1";
-const WISHLIST_STORAGE_KEY = "vp_wishlist_v1";
-const COUPON_STORAGE_KEY = "vp_coupon_v1";
+const LEGACY_CART_KEY = "vp_cart_v1";
+const LEGACY_WISHLIST_KEY = "vp_wishlist_v1";
+const LEGACY_COUPON_KEY = "vp_coupon_v1";
+
+function scopedKey(base: string, scope: string): string {
+  return `${base}_${scope}`;
+}
 
 function buildCartKey(
   productId: string,
@@ -81,6 +85,7 @@ function buildCartKey(
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [visitorScope, setVisitorScope] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -90,49 +95,138 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cartBounceKey, setCartBounceKey] = useState(0);
 
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-      if (savedCart) setCart(JSON.parse(savedCart));
-      const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-      const savedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
-      if (savedCoupon) setAppliedCoupon(JSON.parse(savedCoupon));
-    } catch {
-      // Ignore malformed storage
+    let active = true;
+
+    async function loadPrivateVisitorState() {
+      let scope = "guest";
+      let isNewVisitor = true;
+      let serverState: {
+        cart?: CartItem[];
+        wishlist?: string[];
+        appliedCoupon?: Coupon | null;
+      } | null = null;
+
+      try {
+        const res = await fetch("/api/visitor/state", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.clientScope) scope = String(data.clientScope);
+          isNewVisitor = Boolean(data.isNewVisitor);
+          serverState = data.state || null;
+        }
+      } catch {
+        // Fallback to isolated memory session if offline
+      }
+
+      if (!active) return;
+
+      let nextCart: CartItem[] = [];
+      let nextWishlist: string[] = [];
+      let nextCoupon: Coupon | null = null;
+
+      try {
+        const cKey = scopedKey("vp_cart_v2", scope);
+        const wKey = scopedKey("vp_wishlist_v2", scope);
+        const cpKey = scopedKey("vp_coupon_v2", scope);
+
+        const rawCart = localStorage.getItem(cKey);
+        const rawWish = localStorage.getItem(wKey);
+        const rawCoupon = localStorage.getItem(cpKey);
+
+        if (rawCart) {
+          nextCart = JSON.parse(rawCart);
+        } else if (serverState?.cart?.length) {
+          nextCart = serverState.cart;
+        } else if (!isNewVisitor) {
+          // One-time safe upgrade migration only for existing returning sessions
+          const legacyCart = localStorage.getItem(LEGACY_CART_KEY);
+          if (legacyCart) nextCart = JSON.parse(legacyCart);
+        }
+
+        if (rawWish) {
+          nextWishlist = JSON.parse(rawWish);
+        } else if (serverState?.wishlist?.length) {
+          nextWishlist = serverState.wishlist;
+        } else if (!isNewVisitor) {
+          const legacyWish = localStorage.getItem(LEGACY_WISHLIST_KEY);
+          if (legacyWish) nextWishlist = JSON.parse(legacyWish);
+        }
+
+        if (rawCoupon) {
+          nextCoupon = JSON.parse(rawCoupon);
+        } else if (serverState?.appliedCoupon) {
+          nextCoupon = serverState.appliedCoupon;
+        } else if (!isNewVisitor) {
+          const legacyCoupon = localStorage.getItem(LEGACY_COUPON_KEY);
+          if (legacyCoupon) nextCoupon = JSON.parse(legacyCoupon);
+        }
+
+        // Remove legacy unscoped keys so another user on this browser never inherits them
+        localStorage.removeItem(LEGACY_CART_KEY);
+        localStorage.removeItem(LEGACY_WISHLIST_KEY);
+        localStorage.removeItem(LEGACY_COUPON_KEY);
+      } catch {
+        // Ignore malformed storage
+      }
+
+      if (!active) return;
+
+      setCart((prev) => {
+        if (prev.length === 0) return nextCart;
+        const map = new Map<string, CartItem>();
+        for (const item of nextCart) map.set(item.key, item);
+        for (const item of prev) {
+          const existing = map.get(item.key);
+          map.set(
+            item.key,
+            existing ? { ...existing, quantity: existing.quantity + item.quantity } : item
+          );
+        }
+        return Array.from(map.values());
+      });
+
+      setWishlist((prev) => Array.from(new Set([...nextWishlist, ...prev])));
+      setAppliedCoupon((prev) => prev ?? nextCoupon);
+      setVisitorScope(scope);
+      setHydrated(true);
     }
-    setHydrated(true);
+
+    loadPrivateVisitorState();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !visitorScope) return;
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [cart, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [wishlist, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
+      localStorage.setItem(scopedKey("vp_cart_v2", visitorScope), JSON.stringify(cart));
+      localStorage.setItem(
+        scopedKey("vp_wishlist_v2", visitorScope),
+        JSON.stringify(wishlist)
+      );
       if (appliedCoupon) {
-        localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(appliedCoupon));
+        localStorage.setItem(
+          scopedKey("vp_coupon_v2", visitorScope),
+          JSON.stringify(appliedCoupon)
+        );
       } else {
-        localStorage.removeItem(COUPON_STORAGE_KEY);
+        localStorage.removeItem(scopedKey("vp_coupon_v2", visitorScope));
       }
     } catch {
       // Ignore quota errors
     }
-  }, [appliedCoupon, hydrated]);
+
+    const timer = setTimeout(() => {
+      fetch("/api/visitor/state", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cart, wishlist, appliedCoupon }),
+      }).catch(() => {});
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [cart, wishlist, appliedCoupon, hydrated, visitorScope]);
 
   const addToCart = useCallback(
     (

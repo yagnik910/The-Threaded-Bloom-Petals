@@ -26,9 +26,20 @@ export function PreloaderIntro() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isAdmin = window.location.pathname.startsWith("/admin");
+    let forceReloadIntro = false;
+    try {
+      forceReloadIntro = sessionStorage.getItem("vp_force_intro_once") === "1";
+      if (forceReloadIntro) {
+        sessionStorage.removeItem("vp_force_intro_once");
+      }
+    } catch {
+      // ignore
+    }
     const seen = sessionStorage.getItem("vp_intro_seen");
-    if (reduced || seen === "1") return;
+    if (reduced || isAdmin || (seen === "1" && !forceReloadIntro)) return;
 
+    window.scrollTo(0, 0);
     setVisible(true);
 
     const start = performance.now();

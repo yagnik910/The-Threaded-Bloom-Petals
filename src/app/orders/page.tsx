@@ -88,7 +88,7 @@ export default function OrdersTrackPage() {
               required
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
-              placeholder="Order ID (e.g. VP-2026-1042)"
+              placeholder="Order ID (e.g. VP-2026-XXXX)"
               className="w-full rounded-full border border-charcoal-900/10 bg-cream-100 py-2.5 pl-10 pr-4 text-sm focus:outline-none"
             />
           </div>

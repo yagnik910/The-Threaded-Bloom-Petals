@@ -25,6 +25,14 @@ function verifyVisitorToken(token: string | undefined): string | null {
   return null;
 }
 
+export function getVisitorClientScope(visitorId: string): string {
+  return crypto
+    .createHmac("sha256", SECRET)
+    .update(`client-scope:${visitorId}`)
+    .digest("hex")
+    .slice(0, 24);
+}
+
 export async function getVisitorIdFromCookie(): Promise<string | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(VISITOR_COOKIE)?.value;
@@ -46,6 +54,7 @@ export async function getOrCreateVisitorId(): Promise<{
   cookieStore.set(VISITOR_COOKIE, signed, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 365, // 1 year persistent private visitor identity
   });
