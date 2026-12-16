@@ -325,8 +325,8 @@ export function sanitizeOrderForViewer(
   isFullOwnerOrAdmin: boolean
 ): OrderRecord {
   // Never leak internal visitor session ID to clients
-  const { visitorId: _omitted, ...publicOrder } = order;
-  void _omitted;
+  const publicOrder: OrderRecord = { ...order };
+  delete publicOrder.visitorId;
   if (isFullOwnerOrAdmin) {
     return publicOrder;
   }
@@ -600,9 +600,10 @@ export async function findCustomRequestsByVisitorId(
   const all = await listCustomRequests();
   return all
     .filter((r) => r.visitorId === visitorId)
-    .map(({ visitorId: _v, ...rest }) => {
-      void _v;
-      return rest;
+    .map((r) => {
+      const clean: CustomOrderRequest = { ...r };
+      delete clean.visitorId;
+      return clean;
     });
 }
 

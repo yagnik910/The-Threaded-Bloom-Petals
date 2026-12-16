@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-serif: "Cormorant Garamond";
+  --font-display: "Playfair Display";
+  --font-sans: "DM Sans";
   --bg-cream: #fbf5ec;
   --bg-cream-deep: #f4e8d6;
   --text-charcoal: #241b18;

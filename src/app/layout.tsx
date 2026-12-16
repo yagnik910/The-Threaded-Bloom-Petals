@@ -1,6 +1,6 @@
+/* eslint-disable @next/next/no-page-custom-font */
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Cormorant_Garamond, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/config/brand";
 import { StoreProvider } from "@/context/StoreContext";
@@ -15,27 +15,6 @@ import { PreloaderIntro } from "@/components/animations/PreloaderIntro";
 import { CustomCursor } from "@/components/animations/CustomCursor";
 import { FlyToCartOverlay } from "@/components/animations/FlyToCartOverlay";
 import { RouteTransition } from "@/components/animations/RouteTransition";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -100,10 +79,19 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${playfair.variable} ${dmSans.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-screen bg-cream-100 text-charcoal-900 antialiased selection:bg-blush-200">
         <Script id="vp-refresh-guard" strategy="beforeInteractive">
           {`(function(){try{if("scrollRestoration"in window.history){window.history.scrollRestoration="manual";}window.scrollTo(0,0);var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var navType=nav?nav.type:"";var isBack=navType==="back_forward";var legacyReload=typeof performance.navigation!=="undefined"&&performance.navigation.type===1;var pending=false;try{pending=sessionStorage.getItem("vp_pending_reload")==="1";sessionStorage.removeItem("vp_pending_reload");}catch(e){}var isReload=navType==="reload"||legacyReload||(pending&&!isBack);var p=window.location.pathname||"/";var isAdmin=p.indexOf("/admin")===0;var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(isReload&&!isAdmin){try{sessionStorage.setItem("vp_force_intro_once","1");}catch(e){}if(p!=="/"){if(!reduced){document.documentElement.setAttribute("data-vp-preloading","1");}window.location.replace("/");return;}}if(!isAdmin&&!reduced&&(isReload||sessionStorage.getItem("vp_intro_seen")!=="1"||sessionStorage.getItem("vp_force_intro_once")==="1")){document.documentElement.setAttribute("data-vp-preloading","1");setTimeout(function(){document.documentElement.removeAttribute("data-vp-preloading");},1200);}if(isReload&&window.location.hash){window.history.replaceState(null,"",window.location.pathname+window.location.search);}window.scrollTo(0,0);}catch(e){}})();`}
