@@ -25,8 +25,13 @@ export function PreloaderIntro() {
   const [lifting, setLifting] = useState(false);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isAdmin = window.location.pathname.startsWith("/admin");
+    const p = window.location.pathname || "/";
+    const isAdmin = p.startsWith("/admin");
+    const navEntries = performance.getEntriesByType?.("navigation") as
+      | PerformanceNavigationTiming[]
+      | undefined;
+    const isReload = navEntries?.[0]?.type === "reload";
+
     let forceReloadIntro = false;
     try {
       forceReloadIntro = sessionStorage.getItem("vp_force_intro_once") === "1";
@@ -36,8 +41,21 @@ export function PreloaderIntro() {
     } catch {
       // ignore
     }
+
+    // Fallback safety net: if browser reloaded on a subpage, redirect to "/" starting screen
+    if (!isAdmin && p !== "/" && (isReload || forceReloadIntro)) {
+      try {
+        sessionStorage.setItem("vp_force_intro_once", "1");
+      } catch {
+        // ignore
+      }
+      window.location.replace("/");
+      return;
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seen = sessionStorage.getItem("vp_intro_seen");
-    if (reduced || isAdmin || (seen === "1" && !forceReloadIntro)) {
+    if (reduced || isAdmin || (seen === "1" && !forceReloadIntro && !isReload)) {
       document.documentElement.removeAttribute("data-vp-preloading");
       return;
     }

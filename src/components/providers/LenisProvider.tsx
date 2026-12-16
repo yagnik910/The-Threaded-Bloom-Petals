@@ -9,6 +9,21 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    const onBeforeUnload = () => {
+      try {
+        if (!window.location.pathname.startsWith("/admin")) {
+          sessionStorage.setItem("vp_pending_reload", "1");
+          sessionStorage.setItem("vp_force_intro_once", "1");
+        }
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
+
+  useEffect(() => {
     // Always start at the top when user opens or reopens the website
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";

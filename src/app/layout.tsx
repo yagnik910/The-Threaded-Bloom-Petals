@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Cormorant_Garamond, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/config/brand";
@@ -103,14 +104,10 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${playfair.variable} ${dmSans.variable}`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{if("scrollRestoration"in window.history){window.history.scrollRestoration="manual";}window.scrollTo(0,0);var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=nav&&nav.type==="reload";var p=window.location.pathname||"/";var isAdmin=p.indexOf("/admin")===0;var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!isAdmin&&!reduced&&(isReload||sessionStorage.getItem("vp_intro_seen")!=="1"||sessionStorage.getItem("vp_force_intro_once")==="1")){document.documentElement.setAttribute("data-vp-preloading","1");setTimeout(function(){document.documentElement.removeAttribute("data-vp-preloading");},1200);}if(isReload){if(!isAdmin){sessionStorage.setItem("vp_force_intro_once","1");if(p!=="/"){window.location.replace("/");return;}}if(window.location.hash){window.history.replaceState(null,"",window.location.pathname+window.location.search);}window.scrollTo(0,0);}}catch(e){}})();`,
-          }}
-        />
-      </head>
       <body className="min-h-screen bg-cream-100 text-charcoal-900 antialiased selection:bg-blush-200">
+        <Script id="vp-refresh-guard" strategy="beforeInteractive">
+          {`(function(){try{if("scrollRestoration"in window.history){window.history.scrollRestoration="manual";}window.scrollTo(0,0);var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var navType=nav?nav.type:"";var isBack=navType==="back_forward";var legacyReload=typeof performance.navigation!=="undefined"&&performance.navigation.type===1;var pending=false;try{pending=sessionStorage.getItem("vp_pending_reload")==="1";sessionStorage.removeItem("vp_pending_reload");}catch(e){}var isReload=navType==="reload"||legacyReload||(pending&&!isBack);var p=window.location.pathname||"/";var isAdmin=p.indexOf("/admin")===0;var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(isReload&&!isAdmin){try{sessionStorage.setItem("vp_force_intro_once","1");}catch(e){}if(p!=="/"){if(!reduced){document.documentElement.setAttribute("data-vp-preloading","1");}window.location.replace("/");return;}}if(!isAdmin&&!reduced&&(isReload||sessionStorage.getItem("vp_intro_seen")!=="1"||sessionStorage.getItem("vp_force_intro_once")==="1")){document.documentElement.setAttribute("data-vp-preloading","1");setTimeout(function(){document.documentElement.removeAttribute("data-vp-preloading");},1200);}if(isReload&&window.location.hash){window.history.replaceState(null,"",window.location.pathname+window.location.search);}window.scrollTo(0,0);}catch(e){}})();`}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
