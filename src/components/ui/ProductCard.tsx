@@ -14,6 +14,7 @@ interface ProductCardProps {
   product: Product;
   index?: number;
   darkGlowMode?: boolean;
+  showRibbon?: boolean;
 }
 
 export function ProductCard({
