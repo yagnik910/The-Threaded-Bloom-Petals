@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF5EC"/>
+      <stop offset="100%" stop-color="#F2DADA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#F7C76E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F2DADA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="720" fill="url(#bg)"/>
+  <circle cx="300" cy="300" r="240" fill="url(#glow)"/>
+  <g transform="translate(8,-6) scale(0.98)">
+    <!-- Wooden dining table top perspective -->
+    <polygon points="85,375 515,375 570,565 30,565" fill="#EFE0CA" stroke="#D4A359" stroke-width="2"/>
+    <!-- Linen Table Runner -->
+    <polygon points="195,375 405,375 435,565 165,565" fill="#C97A7E" opacity="0.92"/>
+    <!-- Plates -->
+    <ellipse cx="145" cy="485" rx="52" ry="26" fill="#FFFDF8" stroke="#D4A359" stroke-width="1.4"/>
+    <ellipse cx="455" cy="485" rx="52" ry="26" fill="#FFFDF8" stroke="#D4A359" stroke-width="1.4"/>
+    <!-- Centerpiece floral runner -->
+    <ellipse cx="220" cy="405" rx="34" ry="13" transform="rotate(-18 220 405)" fill="#8DA28E"/>
+    <ellipse cx="380" cy="405" rx="34" ry="13" transform="rotate(18 380 405)" fill="#6F8570"/>
+    <circle cx="265" cy="410" r="34" fill="#B8323F"/>
+    <circle cx="335" cy="410" r="34" fill="#F4D6D2"/>
+    <circle cx="300" cy="388" r="40" fill="#B8323F"/>
+    <circle cx="300" cy="388" r="20" fill="#F4D6D2"/>
+    <circle cx="242" cy="435" r="22" fill="#FFFDF8" opacity="0.9"/>
+    <circle cx="358" cy="435" r="22" fill="#FFFDF8" opacity="0.9"/>
+    <!-- Left & Right Soy Pillar Candles -->
+    <rect x="200" y="305" width="38" height="92" rx="8" fill="#FFF7EC" stroke="#D4A359" stroke-width="1.2"/>
+    <path d="M219 266 C227 280 226 294 219 300 C212 294 211 280 219 266 Z" fill="#F4B247"/>
+    <rect x="362" y="290" width="40" height="106" rx="8" fill="#FFF7EC" stroke="#D4A359" stroke-width="1.2"/>
+    <path d="M382 250 C390 264 389 278 382 284 C375 278 374 264 382 250 Z" fill="#F4B247"/>
+    <!-- Tall Center Taper -->
+    <rect x="292" y="255" width="16" height="98" rx="4" fill="#FFF7EC" stroke="#D4A359" stroke-width="1"/>
+    <path d="M300 212 C308 227 307 242 300 248 C293 242 292 227 300 212 Z" fill="#F7C76E"/>
+    <!-- Menu Card -->
+    <rect x="128" y="458" width="34" height="44" rx="4" fill="#FBF5EC" stroke="#C97A7E" stroke-width="1"/>
+    <rect x="438" y="458" width="34" height="44" rx="4" fill="#FBF5EC" stroke="#C97A7E" stroke-width="1"/>
+  </g>
+  <text x="300" y="648" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#352925" letter-spacing="3.5">CANDLELIT DATE TABLE</text>
+</svg>

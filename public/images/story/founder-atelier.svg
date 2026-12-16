@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 840" width="700" height="840">
+  <defs>
+    <linearGradient id="stBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF5EC"/>
+      <stop offset="100%" stop-color="#EAD6BA"/>
+    </linearGradient>
+    <radialGradient id="stGlow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#F4C572" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FBF5EC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="700" height="840" fill="url(#stBg)"/>
+  <circle cx="350" cy="340" r="280" fill="url(#stGlow)"/>
+  <rect x="70" y="90" width="560" height="660" rx="280" fill="#F4E8D6" stroke="#D4A359" stroke-opacity="0.4" stroke-width="2"/>
+  <path d="M120 650 Q350 560 580 650 L580 750 L120 750 Z" fill="#8DA28E" opacity="0.28"/>
+  <circle cx="350" cy="295" r="78" fill="#DFB89E"/>
+  <path d="M265 290 C265 190 435 190 435 290 C445 360 420 420 390 435 C370 395 330 395 310 435 C280 420 255 360 265 290 Z" fill="#352925"/>
+  <path d="M235 550 C245 435 455 435 465 550 L495 720 L205 720 Z" fill="#FBF5EC" stroke="#D4A359" stroke-width="1.5"/>
+  <path d="M270 500 L430 500 L445 720 L255 720 Z" fill="#C97A7E" opacity="0.82"/>
+  <circle cx="240" cy="490" r="28" fill="#F2B5BE"/>
+  <circle cx="275" cy="470" r="32" fill="#B8323F"/>
+  <circle cx="310" cy="495" r="26" fill="#FFFDF8"/>
+  <rect x="445" y="545" width="76" height="105" rx="12" fill="#8C5934"/>
+  <path d="M483 505 C493 522 492 536 483 542 C474 536 473 522 483 505 Z" fill="#F4B247"/>
+  <text x="350" y="792" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#4F3F39" letter-spacing="4">ANANYA DESAI · SURAT STUDIO</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF6F0"/>
+      <stop offset="100%" stop-color="#F5E2D4"/>
+    </linearGradient>
+    <radialGradient id="soft" cx="50%" cy="35%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#F5E2D4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="720" fill="url(#bg)"/>
+  <circle cx="300" cy="270" r="240" fill="url(#soft)"/>
+  <ellipse cx="300" cy="605" rx="125" ry="22" fill="#241B18" opacity="0.09"/>
+  <g transform="translate(-10, 6) rotate(3 300 380)">
+    <!-- Foliage leaves -->
+    <ellipse cx="205" cy="245" rx="48" ry="18" transform="rotate(-38 205 245)" fill="#6F8570" opacity="0.85"/>
+    <ellipse cx="395" cy="245" rx="48" ry="18" transform="rotate(38 395 245)" fill="#8DA28E" opacity="0.85"/>
+    <ellipse cx="185" cy="315" rx="52" ry="18" transform="rotate(-18 185 315)" fill="#8DA28E" opacity="0.82"/>
+    <ellipse cx="415" cy="315" rx="52" ry="18" transform="rotate(18 415 315)" fill="#5F7661" opacity="0.82"/>
+    <ellipse cx="300" cy="180" rx="22" ry="52" fill="#8DA28E" opacity="0.75"/>
+
+    <!-- Wrapping Paper Cone Back -->
+    <polygon points="155,305 445,305 335,595 265,595" fill="#FBF5EC" stroke="#D4A359" stroke-opacity="0.4" stroke-width="1.5"/>
+
+    <!-- Flowers cluster -->
+    <g>
+      <circle cx="235" cy="260" r="46" fill="#F3D9B1"/>
+      <circle cx="235" cy="260" r="28" fill="#F6C2B8"/>
+      <circle cx="235" cy="260" r="12" fill="#E6B8C8"/>
+
+      <circle cx="365" cy="260" r="46" fill="#F6C2B8"/>
+      <circle cx="365" cy="260" r="28" fill="#F3D9B1"/>
+      <circle cx="365" cy="260" r="12" fill="#E6B8C8"/>
+
+      <circle cx="300" cy="215" r="54" fill="#F6C2B8"/>
+      <circle cx="300" cy="215" r="35" fill="#F3D9B1"/>
+      <circle cx="300" cy="215" r="16" fill="#E6B8C8"/>
+
+      <circle cx="255" cy="315" r="44" fill="#E6B8C8"/>
+      <circle cx="255" cy="315" r="26" fill="#F6C2B8"/>
+
+      <circle cx="348" cy="315" r="44" fill="#F3D9B1"/>
+      <circle cx="348" cy="315" r="26" fill="#E6B8C8"/>
+
+      <circle cx="302" cy="285" r="50" fill="#F6C2B8"/>
+      <circle cx="302" cy="285" r="30" fill="#E6B8C8"/>
+      <circle cx="302" cy="285" r="12" fill="#F6E5C3"/>
+    </g>
+
+    <!-- Gypsophila dots -->
+    <circle cx="200" cy="280" r="6" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="215" cy="230" r="5" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="390" cy="225" r="6" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="408" cy="280" r="5" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="300" cy="158" r="6" fill="#FFFFFF" opacity="0.9"/>
+
+    <!-- Front Korean Wrap Fold -->
+    <polygon points="175,335 300,415 425,335 335,595 265,595" fill="#FBF5EC" opacity="0.95" stroke="#EAD6BA" stroke-width="1.5"/>
+    <polygon points="175,335 300,415 265,595" fill="#FFFFFF" opacity="0.22"/>
+    <!-- Satin Ribbon Bow -->
+    <rect x="262" y="458" width="76" height="16" rx="8" fill="#C97A7E"/>
+    <path d="M295 466 C265 442 245 478 292 472" fill="#C97A7E"/>
+    <path d="M305 466 C335 442 355 478 308 472" fill="#C97A7E"/>
+    <path d="M295 472 L278 532 L292 522 Z" fill="#A8595E"/>
+    <path d="M305 472 L322 532 L308 522 Z" fill="#A8595E"/>
+  </g>
+  <text x="300" y="655" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#4F3F39" letter-spacing="3.5">PASTEL GARDEN</text>
+</svg>
