@@ -100,6 +100,17 @@ body::-webkit-scrollbar,
   height: 0;
 }
 
+/* Preload paint guard so browser refresh never flashes old scroll or Hero before intro mounts */
+html[data-vp-preloading="1"] {
+  background-color: var(--bg-cream);
+}
+
+html[data-vp-preloading="1"] header,
+html[data-vp-preloading="1"] main,
+html[data-vp-preloading="1"] footer {
+  opacity: 0;
+}
+
 /* Reduced motion safeguard */
 @media (prefers-reduced-motion: reduce) {
   *,

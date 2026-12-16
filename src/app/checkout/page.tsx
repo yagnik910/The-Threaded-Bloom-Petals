@@ -93,7 +93,7 @@ export default function CheckoutPage() {
     const res = await fetch("/api/coupons/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: couponInput, subtotal }),
+      body: JSON.stringify({ code: couponInput, subtotal, phone }),
     });
     const data = await res.json();
     if (data.valid) setAppliedCoupon(data.coupon);

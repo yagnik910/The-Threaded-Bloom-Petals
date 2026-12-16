@@ -18,67 +18,33 @@ const WELCOME_COUPON = {
 };
 
 export function FirstVisitWelcomeModal() {
-  const { setAppliedCoupon } = useStore();
+  const { setAppliedCoupon, isFirstTimeVisitor, visitorLoaded } = useStore();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [claimed, setClaimed] = useState(false);
-  const [scopeKey, setScopeKey] = useState<string>(WELCOME_SEEN_KEY);
 
   useEffect(() => {
-    // Only show for brand-new users (persistent across sessions via HttpOnly visitor cookie + scoped localStorage)
-    let timer: ReturnType<typeof setTimeout>;
-    fetch("/api/visitor/state", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        const scopedSeenKey = data.clientScope
-          ? `vp_welcome_seen_${data.clientScope}`
-          : WELCOME_SEEN_KEY;
-        setScopeKey(scopedSeenKey);
+    if (!visitorLoaded || !isFirstTimeVisitor) return;
 
-        try {
-          localStorage.removeItem(WELCOME_SEEN_KEY);
-        } catch {
-          // ignore
-        }
+    try {
+      localStorage.removeItem(WELCOME_SEEN_KEY);
+    } catch {
+      // ignore
+    }
 
-        let alreadySeen = false;
-        try {
-          alreadySeen =
-            localStorage.getItem(scopedSeenKey) === "1" ||
-            Boolean(data.state?.welcomeSeen);
-        } catch {
-          alreadySeen = Boolean(data.state?.welcomeSeen);
-        }
-
-        if (data.isNewVisitor && !alreadySeen) {
-          // Wait until opening candle preloader finishes (~3.0s)
-          const waitMs =
-            sessionStorage.getItem("vp_intro_seen") === "1" ? 900 : 3100;
-          timer = setTimeout(() => {
-            setOpen(true);
-            try {
-              localStorage.setItem(scopedSeenKey, "1");
-            } catch {
-              // ignore
-            }
-            fetch("/api/visitor/state", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ welcomeSeen: true }),
-            }).catch(() => {});
-          }, waitMs);
-        } else {
-          try {
-            localStorage.setItem(scopedSeenKey, "1");
-          } catch {
-            // ignore
-          }
-        }
-      })
-      .catch(() => {});
+    const waitMs =
+      sessionStorage.getItem("vp_intro_seen") === "1" ? 900 : 3100;
+    const timer = setTimeout(() => {
+      setOpen(true);
+      fetch("/api/visitor/state", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ welcomeSeen: true }),
+      }).catch(() => {});
+    }, waitMs);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [visitorLoaded, isFirstTimeVisitor]);
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(WELCOME_COUPON.code).catch(() => {});
@@ -93,11 +59,6 @@ export function FirstVisitWelcomeModal() {
   };
 
   const handleClose = () => {
-    try {
-      localStorage.setItem(scopeKey, "1");
-    } catch {
-      // ignore
-    }
     setOpen(false);
   };
 

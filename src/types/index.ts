@@ -240,5 +240,7 @@ export interface VisitorPrivateState {
   wishlist: string[];
   appliedCoupon: Coupon | null;
   welcomeSeen: boolean;
+  visitCount?: number;
+  firstGlowUsed?: boolean;
   updatedAt: string;
 }

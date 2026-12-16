@@ -627,6 +627,8 @@ export async function getVisitorPrivateState(
             wishlist: Array.isArray(data.wishlist) ? (data.wishlist as string[]) : [],
             appliedCoupon: (data.applied_coupon as Coupon | null) ?? null,
             welcomeSeen: Boolean(data.welcome_seen),
+            visitCount: Number(data.visit_count || 1),
+            firstGlowUsed: Boolean(data.first_glow_used),
             updatedAt: String(data.updated_at || new Date().toISOString()),
           };
         }
@@ -654,6 +656,11 @@ export async function saveVisitorPrivateState(
       patch.welcomeSeen !== undefined
         ? patch.welcomeSeen
         : existing?.welcomeSeen ?? false,
+    visitCount: patch.visitCount ?? existing?.visitCount ?? 1,
+    firstGlowUsed:
+      patch.firstGlowUsed !== undefined
+        ? patch.firstGlowUsed
+        : existing?.firstGlowUsed ?? false,
     updatedAt: new Date().toISOString(),
   };
 
@@ -667,6 +674,8 @@ export async function saveVisitorPrivateState(
           wishlist: next.wishlist,
           applied_coupon: next.appliedCoupon,
           welcome_seen: next.welcomeSeen,
+          visit_count: next.visitCount ?? 1,
+          first_glow_used: next.firstGlowUsed ?? false,
           updated_at: next.updatedAt,
         });
       }

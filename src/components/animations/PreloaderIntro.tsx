@@ -37,10 +37,14 @@ export function PreloaderIntro() {
       // ignore
     }
     const seen = sessionStorage.getItem("vp_intro_seen");
-    if (reduced || isAdmin || (seen === "1" && !forceReloadIntro)) return;
+    if (reduced || isAdmin || (seen === "1" && !forceReloadIntro)) {
+      document.documentElement.removeAttribute("data-vp-preloading");
+      return;
+    }
 
     window.scrollTo(0, 0);
     setVisible(true);
+    document.documentElement.removeAttribute("data-vp-preloading");
 
     const start = performance.now();
     const fillDuration = 2050;

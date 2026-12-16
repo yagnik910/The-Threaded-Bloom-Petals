@@ -40,6 +40,8 @@ interface StoreContextValue {
   appliedCoupon: Coupon | null;
   couponDiscount: number;
   setAppliedCoupon: (coupon: Coupon | null) => void;
+  isFirstTimeVisitor: boolean;
+  visitorLoaded: boolean;
   addToCart: (
     item: Omit<CartItem, "key">,
     options?: {
@@ -60,9 +62,38 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+interface VisitorStatePayload {
+  isFirstTimeVisitor?: boolean;
+  isNewVisitor?: boolean;
+  clientScope?: string;
+  state?: {
+    cart?: CartItem[];
+    wishlist?: string[];
+    appliedCoupon?: Coupon | null;
+  } | null;
+}
+
+declare global {
+  interface Window {
+    __vpDocumentVisitPromise?: Promise<VisitorStatePayload | null>;
+  }
+}
+
 const LEGACY_CART_KEY = "vp_cart_v1";
 const LEGACY_WISHLIST_KEY = "vp_wishlist_v1";
 const LEGACY_COUPON_KEY = "vp_coupon_v1";
+
+function getOncePerDocumentVisit(): Promise<VisitorStatePayload | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!window.__vpDocumentVisitPromise) {
+    window.__vpDocumentVisitPromise = fetch("/api/visitor/state?visit=1", {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<VisitorStatePayload>) : null))
+      .catch(() => null);
+  }
+  return window.__vpDocumentVisitPromise;
+}
 
 function scopedKey(base: string, scope: string): string {
   return `${base}_${scope}`;
@@ -86,6 +117,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [visitorScope, setVisitorScope] = useState<string | null>(null);
+  const [isFirstTimeVisitor, setIsFirstTimeVisitor] = useState(false);
+  const [visitorLoaded, setVisitorLoaded] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -100,22 +133,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     async function loadPrivateVisitorState() {
       let scope = "guest";
       let isNewVisitor = true;
+      let firstTime = false;
       let serverState: {
         cart?: CartItem[];
         wishlist?: string[];
         appliedCoupon?: Coupon | null;
       } | null = null;
 
-      try {
-        const res = await fetch("/api/visitor/state", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.clientScope) scope = String(data.clientScope);
-          isNewVisitor = Boolean(data.isNewVisitor);
-          serverState = data.state || null;
-        }
-      } catch {
-        // Fallback to isolated memory session if offline
+      const data = await getOncePerDocumentVisit();
+      if (data) {
+        if (data.clientScope) scope = String(data.clientScope);
+        isNewVisitor = Boolean(data.isNewVisitor);
+        firstTime = Boolean(data.isFirstTimeVisitor);
+        serverState = data.state || null;
       }
 
       if (!active) return;
@@ -138,7 +168,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         } else if (serverState?.cart?.length) {
           nextCart = serverState.cart;
         } else if (!isNewVisitor) {
-          // One-time safe upgrade migration only for existing returning sessions
           const legacyCart = localStorage.getItem(LEGACY_CART_KEY);
           if (legacyCart) nextCart = JSON.parse(legacyCart);
         }
@@ -161,7 +190,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (legacyCoupon) nextCoupon = JSON.parse(legacyCoupon);
         }
 
-        // Remove legacy unscoped keys so another user on this browser never inherits them
+        // First-time coupon FIRSTGLOW is automatically stripped on repeat visits / reloads
+        if (!firstTime && nextCoupon?.code === "FIRSTGLOW") {
+          nextCoupon = null;
+          localStorage.removeItem(cpKey);
+        }
+
         localStorage.removeItem(LEGACY_CART_KEY);
         localStorage.removeItem(LEGACY_WISHLIST_KEY);
         localStorage.removeItem(LEGACY_COUPON_KEY);
@@ -186,8 +220,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
 
       setWishlist((prev) => Array.from(new Set([...nextWishlist, ...prev])));
-      setAppliedCoupon((prev) => prev ?? nextCoupon);
+      setAppliedCoupon((prev) => {
+        const chosen = prev ?? nextCoupon;
+        if (!firstTime && chosen?.code === "FIRSTGLOW") return null;
+        return chosen;
+      });
+      setIsFirstTimeVisitor(firstTime);
       setVisitorScope(scope);
+      setVisitorLoaded(true);
       setHydrated(true);
     }
 
@@ -359,6 +399,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     appliedCoupon,
     couponDiscount,
     setAppliedCoupon,
+    isFirstTimeVisitor,
+    visitorLoaded,
     addToCart,
     updateQuantity,
     removeFromCart,

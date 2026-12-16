@@ -2,15 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { BRAND } from "@/config/brand";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
+  checkFirstGlowEligibility,
   getOrCreateVisitorId,
   getVisitorIdFromCookie,
+  getVisitorMetaFromCookie,
+  setVisitorMetaCookie,
 } from "@/lib/visitor-auth";
 import {
   createOrder,
   findOrderSecure,
   findOrdersByVisitorId,
+  getVisitorPrivateState,
+  listCoupons,
   listOrders,
   sanitizeOrderForViewer,
+  saveVisitorPrivateState,
   updateOrderStatus,
 } from "@/lib/store";
 import type { OrderRecord, OrderStatus } from "@/types";
@@ -114,6 +120,48 @@ export async function POST(req: NextRequest) {
     }
 
     const { visitorId } = await getOrCreateVisitorId();
+    const submittedCode = body.couponCode
+      ? String(body.couponCode).trim().toUpperCase()
+      : undefined;
+
+    let verifiedDiscount = 0;
+    let appliedCode: string | undefined;
+
+    if (submittedCode) {
+      if (submittedCode === "FIRSTGLOW") {
+        const eligibility = await checkFirstGlowEligibility(
+          visitorId,
+          String(body.phone || "")
+        );
+        if (!eligibility.eligible) {
+          return NextResponse.json(
+            {
+              error:
+                eligibility.reason ||
+                "FIRSTGLOW can only be used once by a first-time visitor.",
+            },
+            { status: 400, headers: PRIVATE_HEADERS }
+          );
+        }
+      }
+
+      const activeCoupons = await listCoupons(false);
+      const couponMatch = activeCoupons.find((c) => c.code === submittedCode);
+      const numericSubtotal = Number(body.subtotal || 0);
+      if (couponMatch && numericSubtotal >= couponMatch.minOrder) {
+        const raw =
+          couponMatch.discountType === "percent"
+            ? Math.round((numericSubtotal * couponMatch.value) / 100)
+            : couponMatch.value;
+        verifiedDiscount = Math.min(raw, numericSubtotal);
+        appliedCode = couponMatch.code;
+      }
+    }
+
+    const numericSubtotal = Number(body.subtotal || 0);
+    const numericDelivery = Number(body.deliveryFee || 0);
+    const serverTotal = Math.max(0, numericSubtotal - verifiedDiscount + numericDelivery);
+
     const orderNumber = `VP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const order: OrderRecord = {
       id: `ord-${Date.now()}`,
@@ -134,17 +182,39 @@ export async function POST(req: NextRequest) {
       paymentStatus: body.paymentMethod === "razorpay" && body.razorpayPaymentId ? "paid" : "pending",
       razorpayOrderId: body.razorpayOrderId,
       razorpayPaymentId: body.razorpayPaymentId,
-      couponCode: body.couponCode,
-      subtotal: Number(body.subtotal),
-      discount: Number(body.discount || 0),
-      deliveryFee: Number(body.deliveryFee || 0),
-      total: Number(body.total),
+      couponCode: appliedCode,
+      subtotal: numericSubtotal,
+      discount: verifiedDiscount,
+      deliveryFee: numericDelivery,
+      total: serverTotal,
       status: "Received",
       items: body.items,
       createdAt: new Date().toISOString(),
     };
 
     const saved = await createOrder(order);
+
+    // Mark first-time welcome coupon as consumed on any completed order by this visitor
+    const [cookieMeta, serverState] = await Promise.all([
+      getVisitorMetaFromCookie(),
+      getVisitorPrivateState(visitorId),
+    ]);
+    const visitCount = Math.max(
+      cookieMeta?.visitCount ?? 1,
+      serverState?.visitCount ?? 1
+    );
+    await saveVisitorPrivateState(visitorId, {
+      appliedCoupon: null,
+      welcomeSeen: true,
+      firstGlowUsed: true,
+      visitCount,
+    });
+    await setVisitorMetaCookie({
+      visitCount,
+      welcomeShown: true,
+      firstGlowUsed: true,
+    });
+
     await sendOrderConfirmationEmail(saved);
     return NextResponse.json(
       { order: sanitizeOrderForViewer(saved, true) },
